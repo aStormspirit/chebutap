@@ -4,10 +4,7 @@ services:
     container_name: chebutap
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-8080}:80"
-    networks:
-      - default
-      - dating-bot_default
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
       interval: 30s
@@ -15,6 +12,13 @@ services:
       retries: 3
       start_period: 5s
 
-networks:
-  dating-bot_default:
-    external: true
+  # Домен ведёт на http://chebutap:80, маршрут настроен в Cloudflare.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.0
+    container_name: chebutap-cloudflared
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}
+    depends_on:
+      - chebutap
