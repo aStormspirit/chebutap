@@ -176,6 +176,14 @@ worktree — `.worktrees/` (не версионируется). Правила �
 - pg_cron (`notify-energy`, каждую минуту) → Edge Function `notify-energy` → `claim_energy_reminders` (атомарно, лимит 1 раз в 6 ч) → Bot API `sendMessage`. URL и секрет для cron — в Vault (`notify_energy_url`, `notify_energy_secret`).
 - Общая проверка Telegram initData — `supabase/functions/_shared/telegram.ts`.
 
+## Обмен USDT ⇄ FDFI (2026-12-23)
+
+- `contracts/exchange` — отдельный npm-пакет, в сборку игры не входит. `src/exchange.tolk` хранит запас обоих токенов, фиксированный курс, лимит и паузу. Обмен — обычный перевод jetton на контракт с payload `SWAP + minOut`; невыполнимый обмен возвращается.
+- Инвариант: учтённый запас не больше фактического баланса. Возвраты и вывод сверх запаса помечаются `UNTRACKED_QUERY_ID`, их отскок запас не увеличивает.
+- Клиент: `src/lib/exchange.ts` читает контракт через TonAPI и определяет итог по транзакциям контракта и `queryId`; `SwapPanel` грузится лениво вместе с `@ton/core`. В Telegram кошелёк открывается через `WebApp.openTelegramLink` (`sendWalletTransaction.ts`).
+- Функция включается переменными `VITE_EXCHANGE_ADDRESS` и `VITE_EXCHANGE_NETWORK` (`testnet` по умолчанию или `mainnet`); кнопка видна, только если сеть кошелька совпадает.
+- Владелец управляет через `npm run owner:testnet` / `owner:mainnet` и подписывает в своём кошельке; ключей в репозитории нет.
+
 ## Алмазы за Telegram Stars (2026-12-23)
 
 - Поток: `GemShop` → `useGemPurchase` (`src/lib/gemStore.ts`) → Edge Function `gem-store` (`createInvoiceLink`, XTR) → `WebApp.openInvoice` → Telegram шлёт `successful_payment` в `bot-webhook` → `public.star_payments`.

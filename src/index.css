@@ -1747,6 +1747,131 @@ ul {
   color: #f2dcb0;
 }
 
+/* Wallet: USDT <-> FDFI exchange */
+.swap-title {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  text-shadow: var(--gs-label-shadow);
+}
+
+.swap-head-space {
+  width: 76px;
+}
+
+.swap-box {
+  margin: 0;
+  padding: 10px 12px;
+  color: #fff;
+  border: 2px solid var(--gs-outline);
+  border-radius: 14px;
+  background: rgba(74, 34, 8, 0.78);
+  box-shadow: 0 3px 0 #3a1a06;
+}
+
+.swap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.swap-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe9c4;
+}
+
+.swap-amount {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #fff;
+  font: inherit;
+  font-size: 30px;
+  line-height: 1.4;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  border: 0;
+  background: none;
+}
+
+input.swap-amount:focus {
+  outline: none;
+}
+
+.swap-box:focus-within {
+  border-color: #ffe58a;
+}
+
+.swap-max {
+  padding: 6px 4px;
+  margin: -6px -4px;
+  color: #ffe58a;
+  font: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.swap-coin {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.swap-coin--usdt {
+  background: #26a17b;
+}
+
+.swap-coin--token {
+  background: #e08a1e;
+}
+
+.swap-flip {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  margin: -20px 0;
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 900;
+  border: 2px solid var(--gs-outline);
+  border-radius: 12px;
+  background: url(/figma/game-button-wood.png) center / cover, #8a4f1f;
+  cursor: pointer;
+}
+
+.swap-details {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.swap-details dt {
+  color: #ffe9c4;
+}
+
+.swap-details dd {
+  margin: 0;
+  text-align: right;
+}
+
+.swap-note {
+  margin: 0;
+  text-align: center;
+}
+
 /* Diamond window: packs for Telegram Stars */
 .gem-shop__price {
   min-width: 84px;

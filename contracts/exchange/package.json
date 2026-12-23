@@ -1,0 +1,27 @@
+{
+  "name": "chebutap-exchange-contract",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "devDependencies": {
+    "@ton/blueprint": "^0.47.1",
+    "@ton/core": "^0.63.1",
+    "@ton/crypto": "^4.0.2",
+    "@ton/sandbox": "^0.45.0",
+    "@ton/test-utils": "^0.12.0",
+    "@ton/tolk-js": "^1.5.0",
+    "@ton/ton": "^16.3.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "typecheck": "tsc",
+    "test": "tsx --test tests/swap.test.ts tests/security.test.ts tests/client.test.ts tests/owner.test.ts",
+    "test:fork": "tsx --test tests/fork.test.ts",
+    "owner:testnet": "tsx scripts/owner.ts --testnet",
+    "owner:mainnet": "tsx scripts/owner.ts --mainnet"
+  }
+}

@@ -9,17 +9,20 @@ export type WalletToken = {
   symbol: string;
   image?: string;
   balance: string; // human-readable amount
+  units: bigint; // exact amount in the smallest units
+  walletAddress?: string; // jetton wallet of the player
   isNative?: boolean;
 };
 
 type JettonBalance = {
   balance: string;
+  wallet_address?: { address: string };
   jetton: { address: string; name?: string; symbol?: string; decimals?: number; image?: string };
 };
 
 const FOODFI_MASTER = (import.meta.env.VITE_FOODFI_JETTON_MASTER as string | undefined)?.trim();
 
-function apiBase(chain: string) {
+export function apiBase(chain: string) {
   return chain === TESTNET_CHAIN ? 'https://testnet.tonapi.io/v2' : 'https://tonapi.io/v2';
 }
 
@@ -37,7 +40,7 @@ export function formatUnits(raw: string, decimals: number): string {
   return fraction ? `${wholeText},${fraction}` : wholeText;
 }
 
-async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
+export async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`TonAPI ${response.status}`);
   return response.json() as Promise<T>;
@@ -56,17 +59,20 @@ export async function fetchWalletTokens(address: string, chain: string, signal: 
     name: 'Toncoin',
     symbol: 'TON',
     balance: formatUnits(String(account.balance ?? 0), 9),
+    units: BigInt(account.balance ?? 0),
     isNative: true,
   };
 
   return [
     ton,
-    ...(jettons.balances ?? []).map(({ balance, jetton }) => ({
+    ...(jettons.balances ?? []).map(({ balance, jetton, wallet_address }) => ({
       id: jetton.address,
       name: jetton.name || jetton.symbol || 'Токен',
       symbol: jetton.symbol || '?',
       image: jetton.image,
       balance: formatUnits(balance, jetton.decimals ?? 9),
+      units: BigInt(balance),
+      walletAddress: wallet_address?.address,
     })),
   ];
 }

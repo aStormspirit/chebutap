@@ -1,0 +1,28 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="/src/index.css">
+<style>
+html,body{height:auto!important;overflow:visible!important;background:#2b2b2b!important;margin:0}
+#m{display:flex;gap:24px;padding:20px;width:1185px;box-sizing:border-box}
+.ph{position:relative;width:365px;height:720px;border-radius:26px;overflow:hidden;background:#3f7d2c url(/figma/bg.png) center/cover}
+.cap{color:#fff;font:800 16px Nunito;margin:0 0 8px;text-align:center}
+.ph .gs-panel{height:100%;box-sizing:border-box}
+.box{padding:10px 12px;border:2px solid #4a2208;border-radius:14px;background:rgba(74,34,8,.78);color:#fff;box-shadow:0 3px 0 #3a1a06}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lb{font-size:13px;font-weight:800;color:#ffe9c4}
+.amt{font-size:30px;font-weight:900}
+.tok{display:flex;align-items:center;gap:7px;font-weight:900;font-size:17px}
+.max{font-size:12px;font-weight:900;color:#ffe58a;text-decoration:underline}
+.flip{display:grid;place-items:center;width:42px;height:42px;margin:-16px auto;position:relative;z-index:2;font-size:22px;font-weight:900;color:#fff;border:2px solid #4a2208;border-radius:12px;background:url(/figma/game-button-wood.png) center/cover}
+.det{display:grid;gap:7px;font-size:14px;font-weight:800;color:#ffe9c4}.det b{color:#fff}
+.u{background:#26a17b!important;color:#fff}.f{background:#e08a1e!important;color:#fff}
+</style></head><body><div id="m"></div><script>
+const tabs=`<h2 class="panel-title">Аккаунт</h2><div class="account-tabs"><button class="account-tabs__tab">Профиль</button><button class="account-tabs__tab is-active">Кошелёк</button></div>`;
+const ic=(c,t)=>`<span class="wallet-token__icon ${c}">${t}</span>`;
+const U=`<span class="tok">${ic('u','₮')}USDT</span>`,F=`<span class="tok">${ic('f','F')}FDFI</span>`;
+const ph=(cap,b)=>`<div><p class="cap">${cap}</p><div class="ph game-screen"><div class="gs-panel"><section class="panel-screen">${b}</section></div></div></div>`;
+const row=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+m.innerHTML=ph('1. Кошелёк: новая кнопка',tabs+`<div class="wallet-tab"><div class="wallet-hero"><span class="wallet-hero__label">FoodFI</span>${ic('f wallet-token__icon--large','F')}<strong class="wallet-hero__amount">1 250</strong><span class="wallet-hero__symbol">FDFI</span></div><button class="btn btn--green btn--block">⇅ Обменять</button><div class="wallet-tab__head"><span class="panel-sub">Mainnet · UQAb12…9xYz</span><button class="wallet-refresh">Обновить</button></div><ul class="stats-list wallet-list"><li class="wallet-token">${ic('','◈')}<span class="wallet-token__name">Toncoin</span><strong class="wallet-token__amount">2,4 <small>TON</small></strong></li><li class="wallet-token">${ic('u','₮')}<span class="wallet-token__name">Tether USD</span><strong class="wallet-token__amount">35 <small>USDT</small></strong></li></ul></div>`)
++ph('2. Обмен USDT ⇄ FDFI',tabs+`<div class="wallet-tab"><div class="wallet-tab__head"><button class="wallet-refresh">‹ Назад</button><strong style="color:#fff;font-size:20px">Обмен</strong><span style="width:76px"></span></div><div class="box"><div class="r lb"><span>Отдаёте</span><span>Баланс: 35 <span class="max">Всё</span></span></div><div class="r"><span class="amt">10</span>${U}</div></div><div class="flip">⇅</div><div class="box"><div class="r lb"><span>Получите примерно</span><span>Баланс: 1 250</span></div><div class="r"><span class="amt">≈ 498,5</span>${F}</div></div><div class="box det">${row('Курс','1 USDT ≈ 49,85 FDFI')}${row('Получите не меньше','493,5 FDFI')}${row('Влияние на цену','0,2 %')}${row('Комиссия биржи','0,3 %')}${row('Комиссия сети','до 0,3 TON')}</div><button class="btn btn--green btn--block">Обменять 10 USDT</button><p class="panel-sub" style="text-align:center;margin:0">Обмен проходит на бирже STON.fi</p></div>`)
++ph('3. После подписи в кошельке',tabs+`<div class="wallet-tab"><div class="wallet-hero"><span class="wallet-hero__label">Обмен выполнен</span>${ic('f wallet-token__icon--large','✓')}<strong class="wallet-hero__amount">+498,1</strong><span class="wallet-hero__symbol">FDFI</span><p class="wallet-hero__hint">Списано 10 USDT</p></div><button class="btn btn--green btn--block">Готово</button><button class="btn btn--wood btn--block">Посмотреть транзакцию</button><div class="box det"><b>Другие сообщения на этом экране</b><span>⏳ Ждём подтверждения сети…</span><span>↩ Курс изменился, токены вернулись</span><span>✕ Вы отменили подпись, ничего не списано</span><span>⚠ Мало TON для комиссии сети</span></div></div>`);
+</script></body></html>

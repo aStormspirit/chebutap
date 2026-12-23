@@ -10,6 +10,11 @@ COPY index.html vite.config.ts tsconfig*.json ./
 COPY public ./public
 COPY src ./src
 
+# USDT <-> FDFI exchange: public contract address and its network (testnet | mainnet).
+ARG VITE_EXCHANGE_ADDRESS=kQBZBAZ6KmOXkuLxY-OHrQxHrnKmlApMH36aBbmgVbTHL4lD
+ARG VITE_EXCHANGE_NETWORK=testnet
+ENV VITE_EXCHANGE_ADDRESS=$VITE_EXCHANGE_ADDRESS VITE_EXCHANGE_NETWORK=$VITE_EXCHANGE_NETWORK
+
 RUN npm run build
 
 FROM nginx:1.27-alpine AS runtime
