@@ -48,6 +48,12 @@ function readMeta(): Meta | null {
   }
 }
 
+/** The save on this device was made by another Telegram account (the cloud was unreachable at start). */
+export function isLocalSaveOfAnotherPlayer(): boolean {
+  const owner = readMeta()?.owner;
+  return owner !== undefined && owner !== userId();
+}
+
 function writeMeta(next: Meta) {
   meta = next;
   try {

@@ -1746,3 +1746,84 @@ ul {
   font-size: 12px;
   color: #f2dcb0;
 }
+
+/* Diamond window: packs for Telegram Stars */
+.gem-shop__price {
+  min-width: 84px;
+  font-size: 15px;
+}
+
+.gem-shop__bonus {
+  color: #ffe58a;
+}
+
+.gem-shop__heading {
+  margin: 14px 0 8px;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: var(--gs-label-shadow);
+}
+
+.gem-shop__notice,
+.gem-shop__terms {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.gem-shop__notice strong {
+  color: #ffe58a;
+  font-weight: 900;
+}
+
+.gem-shop__terms p {
+  margin: 0;
+}
+
+.gem-shop__terms {
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+
+.gem-shop__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.gem-shop__done {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 0 16px;
+  text-align: center;
+}
+
+.gem-shop__done strong {
+  font-size: 32px;
+  font-weight: 900;
+  text-shadow: var(--gs-label-shadow);
+}
+
+.gem-shop__done span {
+  color: #ffe9c4;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.gem-shop__legal {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe9c4;
+}
+
+.gem-shop__legal button {
+  padding: 4px 0;
+  color: #ffe58a;
+  font: inherit;
+  text-decoration: underline;
+}

@@ -3,6 +3,7 @@ import { WebApp } from './lib/telegram';
 import { trackVisit } from './lib/trackVisit';
 import { startCloudSync } from './lib/cloudSave';
 import { initMusic } from './lib/music';
+import { useGemPurchase } from './lib/gemStore';
 import { useEnergyReminder } from './lib/energyReminder';
 import { GameNav } from './components/GameNav';
 import { Modals } from './components/Modals';
@@ -30,6 +31,11 @@ export default function App() {
     setFoodOpen(false);
   }
   useEnergyReminder(store.state);
+  const gemStore = useGemPurchase(store.syncPaidGems);
+  const closeModal = () => {
+    setModal(null);
+    gemStore.dismiss();
+  };
   // After the stores' effects, so on hide the stores write localStorage before the upload reads it.
   useEffect(() => startCloudSync(), []);
   useEffect(() => initMusic(), []);
@@ -72,7 +78,7 @@ export default function App() {
           onGems={() => setModal('gems')}
           onSettings={() => setModal('settings')}
         />
-        <Modals modal={modal} store={store} onClose={() => setModal(null)} />
+        <Modals modal={modal} store={store} gemStore={gemStore} onClose={closeModal} />
       </div>
     );
   }
@@ -116,7 +122,7 @@ export default function App() {
         </main>
         <GameNav active={tab} onChange={handleTab} />
       </div>
-      <Modals modal={modal} store={store} onClose={() => setModal(null)} />
+      <Modals modal={modal} store={store} gemStore={gemStore} onClose={closeModal} />
     </div>
   );
 }

@@ -1,21 +1,24 @@
-import { BOOSTS, SHOP_PACKS } from '../data/content';
+import { BOOSTS } from '../data/content';
 import { useSyncExternalStore } from 'react';
 import { formatNumber } from '../lib/format';
 import { isMusicEnabled, setMusicEnabled, subscribeMusic } from '../lib/music';
+import type { GemStore } from '../lib/gemStore';
 import type { GameStore } from '../store/gameStore';
 import type { ModalId } from '../types/game';
+import { GemShop } from './GemShop';
 import { CoinIcon, DiamondIcon } from './icons';
 
 type Props = {
   modal: ModalId;
   store: GameStore;
+  gemStore: GemStore;
   onClose: () => void;
 };
 
-export function Modals({ modal, store, onClose }: Props) {
+export function Modals({ modal, store, gemStore, onClose }: Props) {
   const musicOn = useSyncExternalStore(subscribeMusic, isMusicEnabled);
   if (!modal) return null;
-  const { state, activateBoost, buyShopPack, resetProgress } = store;
+  const { state, activateBoost, resetProgress } = store;
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="presentation">
@@ -90,50 +93,7 @@ export function Modals({ modal, store, onClose }: Props) {
           </>
         )}
 
-        {modal === 'gems' && (
-          <>
-            <h3 className="modal__title">Алмазы и монеты</h3>
-            <p className="panel-sub">Пополните алмазы, монеты и энергию</p>
-            <ul className="card-list">
-              {SHOP_PACKS.map((pack) => {
-                const can =
-                  state.soft >= pack.softPrice && state.hard >= pack.hardPrice;
-                return (
-                  <li key={pack.id} className="game-card">
-                    <div className="game-card__main">
-                      <strong>{pack.label}</strong>
-                      <span className="game-card__meta">
-                        {pack.refillEnergy
-                          ? 'Восстановить энергию'
-                          : pack.soft > 0
-                            ? `+${formatNumber(pack.soft)} монет`
-                            : `+${pack.hard} алмазов`}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn--wood"
-                      disabled={!can}
-                      onClick={() => buyShopPack(pack)}
-                    >
-                      {pack.hardPrice > 0 ? (
-                        <>
-                          <DiamondIcon className="btn__icon" />
-                          {pack.hardPrice}
-                        </>
-                      ) : (
-                        <>
-                          <CoinIcon className="btn__icon" />
-                          {formatNumber(pack.softPrice)}
-                        </>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
+        {modal === 'gems' && <GemShop store={store} gemStore={gemStore} onClose={onClose} />}
 
         {modal === 'settings' && (
           <>

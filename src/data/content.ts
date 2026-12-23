@@ -134,7 +134,34 @@ export const BOOSTS = [
   },
 ] as const;
 
+export interface GemPack {
+  id: string;
+  gems: number;
+  /** Price in Telegram Stars. */
+  stars: number;
+  /** Extra diamonds compared to the smallest pack, percent. */
+  bonus: number;
+}
+
+/** The invoice is built from the same list on the server: supabase/functions/_shared/gemPacks.ts. Change both. */
+export const GEM_PACKS: GemPack[] = [
+  { id: 'gems_50', gems: 50, stars: 50, bonus: 0 },
+  { id: 'gems_110', gems: 110, stars: 100, bonus: 10 },
+  { id: 'gems_300', gems: 300, stars: 250, bonus: 20 },
+  { id: 'gems_650', gems: 650, stars: 500, bonus: 30 },
+];
+
+/** Goods paid with diamonds. Diamonds are never sold for coins: coins are bought with diamonds, it would loop. */
 export const SHOP_PACKS = [
+  {
+    id: 'energy_full',
+    label: 'Полная энергия',
+    soft: 0,
+    hard: 0,
+    softPrice: 0,
+    hardPrice: 3,
+    refillEnergy: true,
+  },
   {
     id: 'soft_s',
     label: 'Мешок монет',
@@ -152,24 +179,6 @@ export const SHOP_PACKS = [
     softPrice: 0,
     hardPrice: 45,
     refillEnergy: false,
-  },
-  {
-    id: 'hard_s',
-    label: '20 алмазов',
-    soft: 0,
-    hard: 20,
-    softPrice: 50000,
-    hardPrice: 0,
-    refillEnergy: false,
-  },
-  {
-    id: 'energy_full',
-    label: 'Полная энергия',
-    soft: 0,
-    hard: 0,
-    softPrice: 0,
-    hardPrice: 3,
-    refillEnergy: true,
   },
 ] as const;
 

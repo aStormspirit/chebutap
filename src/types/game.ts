@@ -35,6 +35,8 @@ export interface BuildingDef {
 export interface GameState {
   soft: number;
   hard: number;
+  /** Diamonds bought with Telegram Stars that are already added to `hard` (`syncPaidGems`). */
+  paidGemsCredited: number;
   energy: number;
   maxEnergy: number;
   tapPower: number;

@@ -17,6 +17,7 @@ function createInitialState(): GameState {
   return {
     soft: 0,
     hard: 0,
+    paidGemsCredited: 0,
     energy: BASE_MAX_ENERGY,
     maxEnergy: BASE_MAX_ENERGY,
     tapPower: BASE_TAP,
@@ -311,6 +312,18 @@ export function useGameStore() {
     [],
   );
 
+  /**
+   * `total` — diamonds bought with Telegram Stars over all time, from the server. Adds only what is not credited yet;
+   * a refund makes the total smaller and takes the diamonds back, but never below zero.
+   */
+  const syncPaidGems = useCallback((total: number) => {
+    if (!Number.isSafeInteger(total) || total < 0) return;
+    setState((prev) => {
+      if (total === prev.paidGemsCredited) return prev;
+      return { ...prev, hard: Math.max(0, prev.hard + total - prev.paidGemsCredited), paidGemsCredited: total };
+    });
+  }, []);
+
   const markInvite = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -326,7 +339,12 @@ export function useGameStore() {
     } catch {
       // Reset in memory even when storage is unavailable; saving will retry.
     }
-    setState(createInitialState());
+    // Unspent bought diamonds survive the reset; the spent ones must not be credited again.
+    setState((prev) => ({
+      ...createInitialState(),
+      hard: Math.min(prev.hard, prev.paidGemsCredited),
+      paidGemsCredited: prev.paidGemsCredited,
+    }));
     markCloudReset();
     setResetId((n) => n + 1);
   }, []);
@@ -344,6 +362,7 @@ export function useGameStore() {
     claimTask,
     activateBoost,
     buyShopPack,
+    syncPaidGems,
     markInvite,
     resetProgress,
   };

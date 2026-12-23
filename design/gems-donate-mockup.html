@@ -1,0 +1,35 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="/src/index.css">
+<style>
+html,body{height:auto!important;overflow:visible!important;background:#2b2b2b!important;margin:0}
+#m{display:flex;gap:24px;padding:20px;width:1210px;box-sizing:border-box}
+.cap{color:#fff;font:800 16px Nunito;margin:0 0 8px;text-align:center}
+.ph{position:relative;width:374px;height:760px;border-radius:26px;overflow:hidden;background:#a8c47a url(/design/restaurant-final.png) center/cover}
+.ph .modal-backdrop{position:absolute;height:auto;bottom:0;padding:14px}
+.ph .modal{max-height:none;animation:none;box-sizing:border-box}
+.ph .card-list{list-style:none;margin:0;padding:0;gap:9px}
+.ph .modal h4{margin:14px 0 8px;font-size:16px;font-weight:900;text-shadow:var(--gs-label-shadow)}
+.game-card__icon img{display:block}
+.pr{min-width:84px;font-size:15px!important}
+.bonus{color:#ffe58a!important}
+.legal{margin:12px 0 0;text-align:center;font-size:12px;font-weight:700;color:#ffe9c4}
+.legal u{color:#ffe58a}
+.big{display:grid;justify-items:center;text-align:center;gap:8px;padding:14px 0 16px}
+.big b{font-size:32px;font-weight:900;text-shadow:var(--gs-label-shadow)}
+.big span{color:#ffe9c4;font-weight:800;font-size:15px}
+.msg{display:grid;gap:8px}
+.msg .game-card{display:block;font-size:14px;font-weight:800}
+.msg small{display:block;color:#ffe58a;font-weight:900;font-size:12px;margin-bottom:2px}
+</style></head><body><div id="m"></div><script>
+const gem=(w)=>`<img src="/figma/game-gem.svg" width="${w}" alt="">`;
+const star=(s=17)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="#ffc933" stroke="#8a4f00" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const pack=(n,p,b,w)=>`<li class="game-card"><span class="game-card__icon">${gem(w)}</span><div class="game-card__main"><strong>${n} алмазов</strong>${b?`<span class="game-card__meta bonus">${b}</span>`:''}</div><button class="btn btn--green pr">${star()}${p}</button></li>`;
+const good=(t,d,p)=>`<li class="game-card"><div class="game-card__main"><strong>${t}</strong><span class="game-card__meta">${d}</span></div><button class="btn btn--wood">${gem(18)}${p}</button></li>`;
+const ph=(c,b)=>`<div><p class="cap">${c}</p><div class="ph"><div class="modal-backdrop"><div class="modal"><button class="modal__close">×</button>${b}</div></div></div></div>`;
+const packs=`<ul class="card-list">${pack(50,50,'',22)}${pack(110,100,'+10% в подарок',26)}${pack(300,250,'+20% в подарок',30)}${pack(650,500,'+30% в подарок',34)}</ul>`;
+m.innerHTML=
+ph('1. Нажали «+» у алмазов',`<h3 class="modal__title">Алмазы</h3><p class="panel-sub">Покупка за звёзды Telegram</p>${packs}<h4>Потратить алмазы</h4><ul class="card-list">${good('Полная энергия','Восстановить энергию',3)}${good('Мешок монет','+25K монет',10)}${good('Сундук монет','+150K монет',45)}</ul><p class="legal">Покупая, вы принимаете <u>условия</u> · <u>Помощь с оплатой</u></p>`)
++ph('2. Оплата прошла',`<h3 class="modal__title">Спасибо!</h3><div class="big">${gem(92)}<b>+110</b><span>Алмазы уже на вашем счету</span></div><button class="btn btn--green btn--block">Отлично</button>`)
++ph('3. Другие сообщения в этом окне',`<h3 class="modal__title">Алмазы</h3><p class="panel-sub">Строка над списком пакетов</p><div class="msg"><div class="game-card"><small>ЖДЁМ ПОДТВЕРЖДЕНИЯ</small>Оплата обрабатывается. Алмазы придут сами, даже если закрыть игру.</div><div class="game-card"><small>ОТМЕНА</small>Вы закрыли оплату. Звёзды не списаны.</div><div class="game-card"><small>ОШИБКА ОПЛАТЫ</small>Оплата не прошла. Попробуйте ещё раз.</div><div class="game-card"><small>НЕТ СВЯЗИ</small>Не удалось создать счёт. Проверьте интернет и повторите.</div><div class="game-card"><small>ИГРА ОТКРЫТА НЕ В TELEGRAM</small>Купить алмазы можно только в Telegram. Откройте игру через @Chebutapbot.</div></div>`);
+</script></body></html>

@@ -174,3 +174,11 @@ worktree — `.worktrees/` (не версионируется). Правила �
 - pg_cron (`notify-energy`, каждую минуту) → Edge Function `notify-energy` → `claim_energy_reminders` (атомарно, лимит 1 раз в 6 ч) → Bot API `sendMessage`. URL и секрет для cron — в Vault (`notify_energy_url`, `notify_energy_secret`).
 - Общая проверка Telegram initData — `supabase/functions/_shared/telegram.ts`.
 
+## Алмазы за Telegram Stars (2026-12-23)
+
+- Поток: `GemShop` → `useGemPurchase` (`src/lib/gemStore.ts`) → Edge Function `gem-store` (`createInvoiceLink`, XTR) → `WebApp.openInvoice` → Telegram шлёт `successful_payment` в `bot-webhook` → `public.star_payments`.
+- Источник правды о покупках — `star_payments`, ключ — `telegram_payment_charge_id`. Статус `openInvoice` ничего не начисляет, после него клиент только опрашивает сервер.
+- Начисление ровно один раз: сервер отдаёт сумму купленных алмазов за всё время без возвратов, `syncPaidGems` добавляет разницу с `GameState.paidGemsCredited`. Счётчик лежит в том же сейве, что и `hard`, поэтому откат облачного сейва и смена устройства не дают дублей и потерь.
+- `pre_checkout_query` отклоняется, если счёт чужой, цена не совпала или база недоступна. Сбой записи платежа отвечает 502, Telegram повторяет доставку.
+- Пакеты заданы дважды: `GEM_PACKS` в `src/data/content.ts` и `supabase/functions/_shared/gemPacks.ts`. Цена списания — серверная.
+- Секреты Supabase: `TELEGRAM_WEBHOOK_SECRET`, `SUPPORT_CONTACT` (без них продажа закрыта), `OWNER_TELEGRAM_ID` (команда `/refund`). Адрес функции можно переопределить `VITE_GEM_STORE_URL`.

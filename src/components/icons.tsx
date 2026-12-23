@@ -30,6 +30,21 @@ export function DiamondIcon({ className }: IconProps) {
   );
 }
 
+/** Telegram Star */
+export function StarIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden>
+      <path
+        d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"
+        fill="#ffc933"
+        stroke="#8a4f00"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function FlameIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 48 48" aria-hidden>
