@@ -151,6 +151,8 @@ worktree — `.worktrees/` (не версионируется). Правила �
 
 - Telegram-маршрут исправлен после проверки пользователем: вместо модалки `openSingleWalletModal` используется `connectTelegramWallet`. Официальный connector формирует запрос по remote descriptor из getWallets; полученная HTTPS t.me ссылка открывается непосредственно `WebApp.openTelegramLink`. Внешние fallback ветки TON UI в этом сценарии не используются. Браузер сохраняет общую модалку.
 
+- С 2026-12-23 внутри Telegram `WalletConnect` сначала спрашивает: встроенный кошелёк (маршрут `connectTelegramWallet`) или другой (общая модалка TON Connect).
+
 ## Токены кошелька (2026-11-06)
 
 - `src/lib/walletTokens.ts` читает балансы TON и jettons через публичный TonAPI без ключа (`tonapi.io` / `testnet.tonapi.io` по `wallet.account.chain`), суммы форматируются через BigInt по `decimals`.
