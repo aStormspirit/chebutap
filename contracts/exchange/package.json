@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@ton/blueprint": "^0.47.1",
     "@ton/core": "^0.63.1",
     "@ton/crypto": "^4.0.2",
@@ -19,7 +20,7 @@
   "scripts": {
     "build": "tsx scripts/build.ts",
     "typecheck": "tsc",
-    "test": "tsx --test tests/swap.test.ts tests/security.test.ts tests/client.test.ts tests/owner.test.ts",
+    "test": "tsx --test tests/swap.test.ts tests/security.test.ts tests/client.test.ts tests/owner.test.ts tests/gems.test.ts",
     "test:fork": "tsx --test tests/fork.test.ts",
     "owner:testnet": "tsx scripts/owner.ts --testnet",
     "owner:mainnet": "tsx scripts/owner.ts --mainnet"

@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { Address, beginCell, storeStateInit } from '@ton/core';
 import { createNetworkProvider, type UIProvider } from '@ton/blueprint';
 import * as o from '../lib/owner.ts';
+import * as p from '../lib/payouts.ts';
 
 const require = createRequire(import.meta.url);
 const { InquirerUIProvider } = require('@ton/blueprint/dist/ui/InquirerUIProvider.js');
@@ -67,24 +68,30 @@ async function retry<T>(read: () => Promise<T>): Promise<T> {
   }
 }
 
-const chain: o.Chain = {
+type Message = Parameters<o.Chain['send']>[0];
+const sendMany = async (messages: Message[]) => {
+  ui.write('Подтвердите транзакцию в кошельке…');
+  await connector.sendTransaction({
+    validUntil: Math.floor(Date.now() / 1000) + p.SIGN_SECONDS,
+    network: chainId,
+    from: owner.toRawString(),
+    messages: messages.map((args) => ({
+      address: args.to.toString({ bounceable: !args.init, testOnly: !mainnet }),
+      amount: args.value.toString(),
+      payload: args.body?.toBoc().toString('base64'),
+      stateInit: args.init && beginCell().store(storeStateInit(args.init)).endCell().toBoc().toString('base64'),
+    })),
+  });
+  ui.write('Отправлено. Ждём сеть 20 секунд…');
+  await new Promise((done) => setTimeout(done, 20_000));
+};
+
+const chain: p.TokenChain = {
   owner,
-  send: async (args) => {
-    ui.write('Подтвердите транзакцию в кошельке…');
-    await connector.sendTransaction({
-      validUntil: Math.floor(Date.now() / 1000) + 300,
-      network: chainId,
-      from: owner.toRawString(),
-      messages: [{
-        address: args.to.toString({ bounceable: !args.init, testOnly: !mainnet }),
-        amount: args.value.toString(),
-        payload: args.body?.toBoc().toString('base64'),
-        stateInit: args.init && beginCell().store(storeStateInit(args.init)).endCell().toBoc().toString('base64'),
-      }],
-    });
-    ui.write('Отправлено. Ждём сеть 20 секунд…');
-    await new Promise((done) => setTimeout(done, 20_000));
-  },
+  send: (args) => sendMany([args]),
+  sendMany,
+  history: p.tonApiHistory(mainnet ? 'https://tonapi.io/v2' : 'https://testnet.tonapi.io/v2'),
+  tonBalance: () => retry(async () => (await provider.provider(owner).getState()).balance),
   get: (address, method, args = []) => retry(async () => (await provider.provider(address).get(method, args)).stack),
   isDeployed: (address) => retry(() => provider.isContractDeployed(address)),
 };
@@ -101,7 +108,55 @@ const askTerms = async (): Promise<o.Terms> => ({
 });
 const askToken = async () => (await ui.choose('Какой токен?', ['FDFI', 'USDT'], (x) => x)) === 'USDT';
 
+const PAYOUT_URL = 'https://zpcwafdgezfuqdurtodt.supabase.co/functions/v1/gem-payouts';
+const payoutKeyFile = join(dirname(file), '..', 'temp', 'payout-key');
+const payouts = () => {
+  if (!existsSync(payoutKeyFile)) throw new Error('Нет ключа выплат. Запустите supabase\\setup-gem-exchange.ps1');
+  return p.payoutServer(PAYOUT_URL, readFileSync(payoutKeyFile, 'utf8').trim(), network);
+};
+const describe = (order: p.Order, decimals: number) =>
+  `№${order.id}: ${order.gems} алмазов → ${o.fromUnits(BigInt(order.tokenUnits), decimals)} FDFI, игрок ${order.telegramId}, ${show(Address.parse(order.wallet))}`;
+const payoutSetup = () => {
+  const d = load();
+  if (!d) throw new Error(`Нет файла ${file} с адресами токенов`);
+  return { server: payouts(), master: Address.parse(d.tokenMaster), decimals: d.tokenDecimals };
+};
+
 const actions: Record<string, () => Promise<void>> = {
+  'Выплатить заявки за алмазы': async () => {
+    const { server, master, decimals } = payoutSetup();
+    const said = new Set<string>();
+    const log = (text: string) => {
+      if (!said.has(text)) ui.write(text);
+      said.add(text);
+    };
+    let open = await p.settle(chain, server, master, log);
+    if (open.length > 0) {
+      ui.write(`Ещё проверяются в сети: ${open.map((order) => `№${order.id}`).join(', ')}. Они закроются при следующем запуске этого пункта.`);
+    }
+    const pending = (await server.list()).filter((order) => order.status === 'pending');
+    if (pending.length === 0) return ui.write('Новых заявок нет');
+    const batch = pending.slice(0, p.BATCH);
+    ui.write([`Заявок в очереди: ${pending.length}. Сейчас к выплате:`, ...batch.map((order) => describe(order, decimals))].join('\n'));
+    if (!(await ui.prompt('Отправить эти токены?'))) return;
+    ui.write('Если передумаете и отклоните подпись в кошельке, заявки вернутся в очередь через 15 минут.');
+    await p.payBatch(chain, server, master, decimals, batch);
+    ui.write('Проверяем выплаты в сети, это около минуты…');
+    for (let i = 0; i < 6; i++) {
+      open = await p.settle(chain, server, master, log);
+      if (!open.some((order) => batch.some((sent) => sent.id === order.id))) return;
+      await new Promise((done) => setTimeout(done, 15_000));
+    }
+    ui.write('Сеть ещё не подтвердила часть выплат. Запустите этот пункт через 15 минут, второй раз токены не уйдут.');
+  },
+  'Отклонить заявку за алмазы': async () => {
+    const { server, decimals } = payoutSetup();
+    const pending = (await server.list()).filter((order) => order.status === 'pending');
+    if (pending.length === 0) return ui.write('Новых заявок нет');
+    const order = await ui.choose('Какую?', pending, (item) => describe(item, decimals));
+    if (!(await ui.prompt(`Отклонить №${order.id} и вернуть игроку ${order.gems} алмазов?`))) return;
+    ui.write((await server.finish(order, 'rejected')) ? 'Отклонена, алмазы вернутся игроку' : 'Заявка уже обработана');
+  },
   'Показать состояние': async () => {
     const d = load();
     const address = exchange(d);

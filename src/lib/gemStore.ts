@@ -126,7 +126,7 @@ export function useGemPurchase(syncPaidGems: GameStore['syncPaidGems']) {
     if (!busy.current) setPurchase({ phase: 'idle' });
   }, []);
 
-  return { purchase, buy, dismiss };
+  return { purchase, buy, dismiss, refresh };
 }
 
 export type GemStore = ReturnType<typeof useGemPurchase>;

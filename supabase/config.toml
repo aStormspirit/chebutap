@@ -23,3 +23,11 @@ verify_jwt = false
 # Вызывает Telegram; функция проверяет заголовок X-Telegram-Bot-Api-Secret-Token.
 [functions.bot-webhook]
 verify_jwt = false
+
+# Подпись Telegram initData проверяет сама функция.
+[functions.gem-exchange]
+verify_jwt = false
+
+# Вызывает меню владельца; функция проверяет заголовок x-payout-key.
+[functions.gem-payouts]
+verify_jwt = false

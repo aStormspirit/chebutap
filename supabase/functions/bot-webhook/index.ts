@@ -8,6 +8,7 @@
 // Секреты: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, SUPPORT_CONTACT, OWNER_TELEGRAM_ID (необязательно).
 
 import { callRpc, json } from '../_shared/telegram.ts';
+import { HOLD_DAYS } from '../_shared/gemExchange.ts';
 import { decodeOrder } from '../_shared/gemPacks.ts';
 
 type Payment = {
@@ -27,10 +28,13 @@ type Update = {
   };
 };
 
+// Пока обмен в тестовой сети, игрокам он недоступен и условия прежние.
 const TERMS = [
   'Условия покупки алмазов',
   '',
-  '• Алмазы — игровая валюта «Нечебуреков». Их можно тратить только в игре, обменять на деньги нельзя.',
+  Deno.env.get('GEM_EXCHANGE_NETWORK') === 'mainnet'
+    ? `• Алмазы — игровая валюта «Нечебуреков». Купленные за звёзды можно обменять на токены FDFI через ${HOLD_DAYS} день после покупки. Обмен окончательный: звёзды за обменянные алмазы не возвращаются.`
+    : '• Алмазы — игровая валюта «Нечебуреков». Их можно тратить только в игре, обменять на деньги нельзя.',
   '• Оплата проходит в звёздах Telegram. Алмазы начисляются после подтверждения оплаты.',
   '• Если алмазы не пришли или вы хотите вернуть покупку, напишите /paysupport. При возврате купленные алмазы списываются.',
 ].join('\n');
@@ -77,15 +81,25 @@ Deno.serve(async (req) => {
       query.currency === 'XTR' &&
       query.total_amount === order.stars &&
       query.from.id === order.userId;
-    // Не берём звёзды, если база сейчас не отвечает и записать оплату некуда.
-    const dbReady =
-      valid && (await callRpc('paid_gems_total', { p_telegram_id: order.userId }).then((r) => r.ok, () => false));
+    // Не берём звёзды, если база сейчас не отвечает и записать оплату некуда. Отрицательный баланс — звёзды за
+    // обменянные на FDFI алмазы вернулись покупателю: новая покупка ушла бы в этот долг, а не игроку.
+    const balance = valid
+      ? await callRpc('gem_balance', { p_telegram_id: order.userId }).then((r) => (r.ok ? r.json() : null), () => null)
+      : null;
+    const inDebt = balance !== null && Number(balance) < 0;
+    const allowed = balance !== null && !inDebt;
     const answer = await bot('answerPreCheckoutQuery', {
       pre_checkout_query_id: query.id,
-      ok: valid && dbReady,
-      ...(valid && dbReady
+      ok: allowed,
+      ...(allowed
         ? {}
-        : { error_message: valid ? 'Магазин временно недоступен. Попробуйте позже.' : 'Счёт устарел. Откройте покупку в игре заново.' }),
+        : {
+            error_message: !valid
+              ? 'Счёт устарел. Откройте покупку в игре заново.'
+              : inDebt
+                ? 'Покупка недоступна: за обменянные на FDFI алмазы были возвращены звёзды. Напишите боту /paysupport.'
+                : 'Магазин временно недоступен. Попробуйте позже.',
+          }),
     });
     return json(200, { ok: answer.ok });
   }
@@ -155,6 +169,8 @@ Deno.serve(async (req) => {
       await reply('Такого платежа нет. Напишите: /refund номер_платежа');
     } else if (payment.refunded) {
       await reply('Этот платёж уже возвращён.');
+    } else if (payment.exchanged) {
+      await reply('Алмазы из этой покупки обменяны на FDFI или ждут выплаты, возврат остановлен. Если заявка ещё не выплачена, сначала отклоните её в меню владельца.');
     } else {
       const refund = await bot('refundStarPayment', { user_id: payment.telegram_id, telegram_payment_charge_id: arg });
       if (!refund.ok && !refund.error.includes('CHARGE_ALREADY_REFUNDED')) {

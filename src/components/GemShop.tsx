@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { GEM_PACKS, SHOP_PACKS } from '../data/content';
 import { formatNumber } from '../lib/format';
+import { fetchGemExchange, type GemExchangeInfo } from '../lib/gemExchange';
 import { canBuyGems, type GemPurchase, type GemStore } from '../lib/gemStore';
 import { WebApp } from '../lib/telegram';
 import type { GameStore } from '../store/gameStore';
+import { formatUnits } from '../lib/walletTokens';
+import { GemExchange } from './GemExchange';
 import { DiamondIcon, StarIcon } from './icons';
 
 const BOT_URL = 'https://t.me/Chebutapbot';
@@ -39,7 +42,20 @@ type Props = { store: GameStore; gemStore: GemStore; onClose: () => void };
 export function GemShop({ store, gemStore, onClose }: Props) {
   const [showTerms, setShowTerms] = useState(false);
   const { state, buyShopPack } = store;
-  const { purchase, buy } = gemStore;
+  const { purchase, buy, refresh } = gemStore;
+  const [exchange, setExchange] = useState<GemExchangeInfo | null>(null);
+  const [exchangeOpen, setExchangeOpen] = useState(false);
+
+  // Without an answer the exchange row is simply not shown.
+  const loadExchange = useCallback(() => fetchGemExchange().then(setExchange, () => undefined), []);
+  useEffect(() => void loadExchange(), [loadExchange]);
+  const reloadExchange = useCallback(async () => {
+    await Promise.all([loadExchange(), refresh().catch(() => undefined)]);
+  }, [loadExchange, refresh]);
+
+  if (exchange && exchangeOpen) {
+    return <GemExchange info={exchange} gems={state.hard} onBack={() => setExchangeOpen(false)} onChanged={reloadExchange} />;
+  }
 
   if (purchase.phase === 'done') {
     return (
@@ -62,7 +78,15 @@ export function GemShop({ store, gemStore, onClose }: Props) {
       <>
         <h3 className="modal__title">Условия и помощь</h3>
         <div className="game-card gem-shop__terms">
-          <p>Алмазы — игровая валюта. Их можно тратить только в игре, обменять на деньги нельзя.</p>
+          {exchange ? (
+            <p>
+              Алмазы — игровая валюта. Купленные за звёзды можно обменять на токены FDFI
+              {exchange.holdDays > 0 && ` через ${exchange.holdDays} день после покупки`}. Обмен окончательный: звёзды за
+              обменянные алмазы не возвращаются.
+            </p>
+          ) : (
+            <p>Алмазы — игровая валюта. Их можно тратить только в игре, обменять на деньги нельзя.</p>
+          )}
           <p>Оплата проходит в звёздах Telegram. Алмазы начисляются после подтверждения оплаты.</p>
           <p>
             Алмазы не пришли или нужен возврат? Напишите боту @Chebutapbot команду /paysupport. При возврате купленные
@@ -133,6 +157,20 @@ export function GemShop({ store, gemStore, onClose }: Props) {
 
       <h4 className="gem-shop__heading">Потратить алмазы</h4>
       <ul className="card-list">
+        {exchange && (
+          <li className="game-card">
+            <span className="game-card__icon">
+              <span className="wallet-token__icon swap-coin--token" aria-hidden>F</span>
+            </span>
+            <div className="game-card__main">
+              <strong>Токены FDFI</strong>
+              <span className="game-card__meta">1 алмаз = {formatUnits(String(exchange.unitsPerGem), 9)} FDFI</span>
+            </div>
+            <button type="button" className="btn btn--green" disabled={purchase.phase === 'paying' || purchase.phase === 'waiting'} onClick={() => setExchangeOpen(true)}>
+              Обменять
+            </button>
+          </li>
+        )}
         {SHOP_PACKS.map((pack) => (
           <li key={pack.id} className="game-card">
             <div className="game-card__main">

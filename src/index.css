@@ -1952,3 +1952,30 @@ input.swap-amount:focus {
   font: inherit;
   text-decoration: underline;
 }
+
+/* Bought diamonds -> FDFI */
+.gem-exchange {
+  display: grid;
+  gap: 6px;
+}
+
+.gem-exchange__arrow {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.gem-exchange__details {
+  margin: 6px 0;
+}
+
+.gem-exchange__hold {
+  display: block;
+  margin: 8px 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.gem-exchange__back {
+  margin-top: 8px;
+}

@@ -3,7 +3,18 @@
 Обновлено: 2026-11-05. База текущей задачи: `ff6ad10` на ветке `main`.
 Это снимок состояния, а не гарантия актуальности: при следующей задаче проверь Git повторно.
 
-## Последняя задача: обмен USDT ⇄ FDFI через свой контракт (2026-12-23)
+## Последняя задача: обмен алмазов на FDFI (2026-12-23)
+
+- Утверждено пользователем (макет `design/gems-to-fdfi-mockup.png`). Реализовано: заявка на обмен в окне алмазов, учёт на сервере, выплата заявок из меню владельца. Условия: только алмазы за звёзды, 21 день после покупки, 1 алмаз = 0,4 FDFI, минимум 50, одна открытая заявка.
+- Новые файлы: `src/lib/gemExchange.ts`, `src/components/GemExchange.tsx`, `supabase/functions/{gem-exchange,gem-payouts}/index.ts`, `supabase/functions/_shared/gemExchange.ts`, `supabase/migrations/20261224000000_gem_exchanges.sql`, `supabase/setup-gem-exchange.ps1`, `contracts/exchange/lib/payouts.ts`, `contracts/exchange/tests/gems.test.ts`.
+- Изменены: `src/components/GemShop.tsx`, `src/lib/gemStore.ts`, `src/index.css` (блок в конце), `supabase/functions/bot-webhook/index.ts`, `supabase/config.toml`, `contracts/exchange/scripts/owner.ts`, `contracts/exchange/package.json` (dev-зависимость `@electric-sql/pglite`).
+- Проверки: 7 тестов сервера и выплат на Postgres в памяти, 28 прежних тестов контракта, lint (2 прежних предупреждения), сборка; окно — в браузере с имитацией Telegram, кошелька и базы.
+- Не проверено: настоящие Supabase, Telegram и кошелёк; `setup-gem-exchange.ps1` (только синтаксис).
+- Миграция и функции выкачены 2026-12-23. Осталось: `supabase/setup-gem-exchange.ps1` (запускает пользователь) → заявка и выплата в testnet.
+- Известные ограничения: сервер не видит траты алмазов внутри игры, поэтому прямым запросом можно обменять уже потраченные купленные алмазы (не больше купленного); алмазы, обменянные тестером в testnet, в mainnet уже не обменять; перед включением mainnet закрыть все testnet-заявки.
+- Следующая точка входа: проверка в testnet на аккаунте пользователя.
+
+## Задача: обмен USDT ⇄ FDFI через свой контракт (2026-12-23)
 
 - Утверждено пользователем (макет `design/swap-contract-mockup.png`). Реализовано: контракт `contracts/exchange` (Tolk) с фиксированным курсом, меню владельца, экран обмена в «Аккаунт → Кошелёк». Выкладывается пушем в `main` 2026-12-23 с тестовым контрактом; в mainnet не развёрнуто.
 - Изменены: `src/components/{SwapPanel,WalletTokens}.tsx`, `src/lib/{exchange,exchangeConfig,sendWalletTransaction,bufferPolyfill,walletTokens}.ts`, `src/index.css` (блок в конце), `package.json`, `package-lock.json` (`@ton/core`, `buffer`), новая папка `contracts/exchange`.
